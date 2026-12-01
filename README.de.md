@@ -1,6 +1,6 @@
 # SozialLotse
 
-[Русский](README.md) | [English](README.en.md) | **Deutsch**
+[Русский](README.ru.md) | [English](README.md) | **Deutsch**
 
 Ein russischsprachiger Telegram-Bot für Menschen in Deutschland, die ihre
 Arbeit verloren haben oder verlieren könnten. Er stellt die Fragen selbst,
@@ -14,7 +14,7 @@ warum, steht in [docs/project.md](docs/project.md) (auf Russisch).
 > Dies ist eine Information, keine Rechtsberatung. Die endgültige Entscheidung
 > trifft immer die Behörde.
 
-![QR-Code des Bots](docs/qr-telegram.png)
+<img src="docs/qr-telegram.png" alt="QR-Code des Bots" width="200">
 
 ## Funktionen
 

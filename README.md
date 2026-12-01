@@ -1,231 +1,236 @@
 # SozialLotse
 
-**Русский** | [English](README.en.md) | [Deutsch](README.de.md)
+[Русский](README.ru.md) | **English** | [Deutsch](README.de.md)
 
-Telegram-бот на русском языке для людей, которые потеряли работу в Германии
-или могут её потерять. Он сам задаёт вопросы, по закону считает право на
-Arbeitslosengeld и его срок, показывает, что ещё человеку может быть доступно,
-и отвечает на вопросы по тексту SGB III со ссылкой на параграф.
+A Russian-language Telegram bot for people in Germany who have lost their job
+or may lose it. It asks the questions itself, checks the entitlement to
+unemployment benefit (Arbeitslosengeld) and its duration by the rules of the
+law, shows what else the person may be entitled to, and answers questions from
+the text of the German Social Code, Book III (SGB III), citing the section.
 
-Выпускной проект курса AI Engineer. Как устроен проект и почему так, написано
-в [docs/project.md](docs/project.md).
+Final project of an AI Engineer course. How the project is built and why is
+described in [docs/project.md](docs/project.md) (in Russian).
 
-> Это информация, а не юридическая консультация. Окончательное решение всегда
-> принимает ведомство.
+> This is information, not legal advice. The final decision is always made by
+> the authority.
 
-![QR-код бота](docs/qr-telegram.png)
+<img src="docs/qr-telegram.png" alt="Bot QR code" width="200">
 
-## Что умеет
+## Features
 
-- **Анкета.** Положение кнопками, даты свободным текстом («7 ноября»,
-  «с 1 июля 24 по сейчас»), опечатку в одну букву исправляет сам. Для тех,
-  кому увольнение уже вручили, а работа ещё идёт, есть своя кнопка: бот
-  принимает дату в будущем и сразу напоминает, что встать на учёт нужно в
-  течение 3 дней (§ 38).
-- **Право на пособие.** 12 месяцев работы за последние 30 (§ 142, 143 SGB III).
-  Считает код, а не модель.
-- **Срок пособия.** От 6 до 24 месяцев по стажу за 5 лет и возрасту (§ 147).
-  Возраст спрашивается диапазонами, точное число не нужно.
-- **«Что тебе может быть доступно».** До 9 подсказок из каталога, отобранных
-  по положению человека: деньги на поиск работы, коучинг, курсы,
-  Gründungszuschuss, подработка, Insolvenzgeld и другое.
-- **Вопросы по закону (RAG).** Ответ по тексту SGB III со ссылкой на параграф,
-  после него 2–3 кнопки «ещё спрашивают».
-- **Честные отказы.** Вопрос не по теме, трудовое право и вопрос без ответа в
-  законе получают разные ответы. Бот не выдумывает.
-- **Ничего не хранит.** Память на час, кнопка «Забудь всё» стирает и память,
-  и переписку на экране.
+- **Questionnaire.** Situation via buttons, dates as free text ("7 ноября",
+  "с 1 июля 24 по сейчас"); a one-letter typo is corrected automatically.
+  People who have received a notice of dismissal but are still working get
+  their own button: the bot accepts a future date and immediately reminds them
+  to register with the employment agency within 3 days (§ 38).
+- **Entitlement to benefit.** 12 months of insured employment within the last
+  30 (§§ 142, 143 SGB III). Calculated by code, not by the language model.
+- **Benefit duration.** 6 to 24 months, depending on insured employment within
+  5 years and on age (§ 147). Age is asked as a range, the exact number is not
+  needed.
+- **"What may be available to you".** Up to 9 hints from a catalogue, selected
+  by the person's situation: money for the job search, coaching, training,
+  start-up grant (Gründungszuschuss), side income, insolvency pay
+  (Insolvenzgeld) and more.
+- **Questions about the law (RAG).** Answers from the text of SGB III with the
+  section cited, followed by 2–3 "people also ask" buttons.
+- **Honest refusals.** Off-topic questions, employment law questions and
+  questions the law does not answer each get their own reply. The bot does not
+  make things up.
+- **Stores nothing.** Memory lasts one hour; the "Forget everything" button
+  erases both the memory and the chat on screen.
 
-## Версии
+## Versions
 
-| Что | Версия |
+| Component | Version |
 | --- | --- |
 | Node.js | 22 |
 | TypeScript | 5.9 |
 | NestJS | 11 |
 | grammY (Telegram) | 1.46 |
-| Qdrant | образ `qdrant/qdrant:latest` |
-| Модель ответов и переписывания | Gemini 3.5 Flash Lite |
-| Модель эмбеддингов | Gemini Embedding 2 |
-| Закон | SGB III, редакция от 24.07.2026 |
+| Qdrant | image `qdrant/qdrant:latest` |
+| Answer and rewriting model | Gemini 3.5 Flash Lite |
+| Embedding model | Gemini Embedding 2 |
+| Law | SGB III, version of 24 July 2026 |
 
-## Запуск с нуля
+## Running from scratch
 
-Нужны Docker Desktop, аккаунт Telegram и бесплатный ключ Gemini API.
+You need Docker Desktop, a Telegram account and a free Gemini API key.
 
-1. **Бот в Telegram.** Напиши [@BotFather](https://t.me/BotFather) команду
-   `/newbot` и сохрани токен.
-2. **Ключ Gemini.** Создай на [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
-3. **Настройки.** Скопируй `.env.example` в `.env` и впиши `TELEGRAM_BOT_TOKEN`,
-   `GEMINI_API_KEY` и `GEMINI_EMBEDDING_MODEL` (идентификатор модели эмбеддингов
-   из AI Studio). Остальное уже заполнено.
-4. **Сборка:**
+1. **Telegram bot.** Send `/newbot` to [@BotFather](https://t.me/BotFather) and
+   save the token.
+2. **Gemini key.** Create one at [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
+3. **Settings.** Copy `.env.example` to `.env` and fill in `TELEGRAM_BOT_TOKEN`,
+   `GEMINI_API_KEY` and `GEMINI_EMBEDDING_MODEL` (the embedding model ID from
+   AI Studio). Everything else is pre-filled.
+4. **Build:**
    ```bash
    docker compose build bot
    ```
-5. **Загрузка закона в базу знаний.** Один раз, несколько минут:
+5. **Load the law into the knowledge base.** Once, takes a few minutes:
    ```bash
    docker compose run --rm bot node dist/ingest.js
    ```
-   В конце: «Готово: источник sgb-3, версия 1, кусков 385».
-6. **Запуск:**
+   At the end: "Готово: источник sgb-3, версия 1, кусков 385".
+6. **Start:**
    ```bash
    docker compose up -d bot
    docker compose logs --tail 5 bot
    ```
-   В логе: «Бот @имя запущен».
+   The log shows "Бот @name запущен" (bot started).
 
-**Проверка.** Напиши боту `/start`, нажми «Окей» и «Недавно уволили, ничего
-не получаю», потом задай вопрос «дадут ли денег, если сам ушёл?».
+**Check.** Send `/start` to the bot, tap "Окей" and "Недавно уволили, ничего
+не получаю" (recently dismissed, receiving nothing), then ask
+"дадут ли денег, если сам ушёл?" (will I get money if I quit myself?).
 
-Ожидаемый ответ: при уходе по своему желанию без уважительной причины
-наступает Sperrzeit, обычно 12 недель, в некоторых случаях 3 или 6; источник
-§ 159 SGB III. Под ответом кнопки «ещё спрашивают».
+Expected answer: if you quit without an important reason, a blocking period
+(Sperrzeit) applies, usually 12 weeks, in some cases 3 or 6; source § 159
+SGB III. Below the answer there are "people also ask" buttons.
 
-Telegram разрешает одну копию бота на токен. Если в логе «Этот бот уже
-запущен в другом месте», останови вторую копию (например, `npm run start` в
-другом окне).
+Telegram allows one running copy of the bot per token. If the log says "Этот
+бот уже запущен в другом месте" (already running elsewhere), stop the other
+copy (for example, `npm run start` in another window).
 
-## Настройки `.env`
+## `.env` settings
 
-| Переменная | Что значит | По умолчанию |
+| Variable | Meaning | Default |
 | --- | --- | --- |
-| `TELEGRAM_BOT_TOKEN` | токен от @BotFather. Пусто: бот работает в консоли | — |
-| `INTERFACE` | `console` включает консоль, даже если токен задан | — |
-| `SESSION_TTL_MINUTES` | через сколько минут тишины бот забывает разговор | 60 |
-| `GEMINI_API_KEY` | ключ Gemini API | — |
-| `GEMINI_EMBEDDING_MODEL` | модель эмбеддингов. После смены базу нужно загрузить заново | — |
-| `GEMINI_GENERATION_MODEL` | модель, которая отвечает по найденным кускам закона | `gemini-3.5-flash-lite` |
-| `GEMINI_LIGHT_MODEL` | модель для переписывания вопроса. Пусто: та же, что для ответов | `gemini-3.5-flash-lite` |
-| `LLM_TIMEOUT_MS` | сколько ждать модель, потом «не получилось, попробуй позже» | 30000 |
-| `LLM_RETRY_WAIT_MS` | пауза перед повтором при перегрузке Google (429, 503) | 4000 |
-| `QDRANT_URL` | адрес Qdrant внутри docker compose | `http://qdrant:6333` |
-| `KNOWLEDGE_DB_COLLECTION_NAME` | коллекция в Qdrant | `laws` |
-| `TOP_K_VALUE` | сколько кусков закона поиск отдаёт модели | 8 |
-| `MIN_RELEVANCE_SCORE` | ниже этой оценки сходства кусок отбрасывается | 0.57 |
+| `TELEGRAM_BOT_TOKEN` | token from @BotFather. Empty: the bot runs in the console | — |
+| `INTERFACE` | `console` forces the console even if a token is set | — |
+| `SESSION_TTL_MINUTES` | minutes of silence after which the bot forgets the conversation | 60 |
+| `GEMINI_API_KEY` | Gemini API key | — |
+| `GEMINI_EMBEDDING_MODEL` | embedding model. After changing it, reload the knowledge base | — |
+| `GEMINI_GENERATION_MODEL` | model that answers from the retrieved sections of the law | `gemini-3.5-flash-lite` |
+| `GEMINI_LIGHT_MODEL` | model that rewrites the question. Empty: same as for answers | `gemini-3.5-flash-lite` |
+| `LLM_TIMEOUT_MS` | how long to wait for the model before "try again later" | 30000 |
+| `LLM_RETRY_WAIT_MS` | pause before retrying when Google is overloaded (429, 503) | 4000 |
+| `QDRANT_URL` | Qdrant address inside docker compose | `http://qdrant:6333` |
+| `KNOWLEDGE_DB_COLLECTION_NAME` | Qdrant collection | `laws` |
+| `TOP_K_VALUE` | how many chunks of the law the search passes to the model | 8 |
+| `MIN_RELEVANCE_SCORE` | chunks below this similarity score are dropped | 0.57 |
 
-Файл `.env` в репозиторий не попадает.
+The `.env` file is not committed.
 
-## Команды
+## Commands
 
-| Что | Команда |
+| What | Command |
 | --- | --- |
-| Бот в консоли, без Telegram | `docker compose run --rm -e INTERFACE=console bot` |
-| Загрузить закон (все параграфы) | `docker compose run --rm bot node dist/ingest.js` |
-| Загрузить только часть параграфов | `docker compose run --rm bot node dist/ingest.js --paragraphs 136-164,81` |
-| Проверить поиск без ответа модели | `docker compose run --rm bot node dist/search.js "вопрос"` |
-| То же без переписывания вопроса | `docker compose run --rm bot node dist/search.js --raw "вопрос"` |
-| Проверка качества | `docker compose run --rm -T bot node dist/evaluate.js > reports/evaluation.md` |
-| Тесты (241) | `npm test` |
-| Запуск без Docker | `npm install`, затем `npm run start:dev` (нужен Node.js 22) |
+| Bot in the console, without Telegram | `docker compose run --rm -e INTERFACE=console bot` |
+| Load the law (all sections) | `docker compose run --rm bot node dist/ingest.js` |
+| Load selected sections only | `docker compose run --rm bot node dist/ingest.js --paragraphs 136-164,81` |
+| Check the search without a model answer | `docker compose run --rm bot node dist/search.js "question"` |
+| Same, without rewriting the question | `docker compose run --rm bot node dist/search.js --raw "question"` |
+| Quality evaluation | `docker compose run --rm -T bot node dist/evaluate.js > reports/evaluation.md` |
+| Tests (241) | `npm test` |
+| Run without Docker | `npm install`, then `npm run start:dev` (needs Node.js 22) |
 
-Загрузку запускает только владелец проекта. Повторный запуск с тем же текстом
-закона ничего не меняет. Новая редакция загружается как новая версия: прежняя
-остаётся в базе с пометкой `active: false`, поиск её не видит.
+Only the project owner loads the law. Loading the same text again changes
+nothing. A new version of the law is loaded as a new version: the previous one
+stays in the base marked `active: false`, and the search does not see it.
 
-## Проверка качества
+## Quality evaluation
 
-Контрольный набор в `data/evaluation.csv`: 10 вопросов «как спросил бы
-знакомый» и заранее записанное ожидание для каждого.
+The test set lives in `data/evaluation.csv`: 10 questions phrased the way a
+friend would ask, each with an expectation written down in advance.
 
-| Ожидание | Что должен сделать бот |
+| Expectation | What the bot must do |
 | --- | --- |
-| `answer` | ответить и сослаться на нужные параграфы |
-| `refuse` | честно отказать: вопрос по теме, но ответа в законе нет |
-| `partial` | ответ возможен лишь частично, оценивает человек |
-| `out_of_scope` | отсеять сразу, на шаге переписывания |
+| `answer` | answer and cite the right sections |
+| `refuse` | refuse honestly: on topic, but the law has no answer |
+| `partial` | only a partial answer is possible; a human judges it |
+| `out_of_scope` | filter out right away, at the rewriting step |
 
-| Замер | Совпало | Проверить | Не совпало | Отчёт |
+| Run | Matched | To check | Not matched | Report |
 | --- | --- | --- | --- | --- |
-| 47 кусков закона, 3.6 Flash | 7 | 2 | 1 (лимит Google) | `reports/evaluation-before.md` |
-| Весь SGB III, 3.6 Flash | 8 | 2 | 0 | `reports/evaluation-after.md` |
-| Весь SGB III, правки ответов, 3.5 Flash Lite | 8 | 2 | 0 | `reports/evaluation-lite.md` |
+| 47 chunks of the law, 3.6 Flash | 7 | 2 | 1 (Google limit) | `reports/evaluation-before.md` |
+| Full SGB III, 3.6 Flash | 8 | 2 | 0 | `reports/evaluation-after.md` |
+| Full SGB III, answer fixes, 3.5 Flash Lite | 8 | 2 | 0 | `reports/evaluation-lite.md` |
 
-Что нашла ручная проверка и что с этим сделано, в
-[docs/project.md](docs/project.md#6-проверка-качества). Флаг `-T` в команде
-нужен, чтобы в файл попал только отчёт, а ход проверки остался на экране.
+What the manual review found and what was done about it is described in
+[docs/project.md](docs/project.md) (section 6, in Russian). The `-T` flag makes
+only the report go into the file, while the progress stays on screen.
 
-## Как бот отвечает на вопрос
+## How the bot answers a question
 
-1. Лёгкая модель переписывает вопрос немецкими терминами закона: «дадут ли
-   денег, если сам ушёл» становится «Sperrzeit Arbeitsaufgabe ...». Вопрос
-   не по теме или о трудовом праве сразу получает свой отказ.
-2. Qdrant возвращает 8 ближайших кусков закона, только актуальной версии.
-3. Куски ниже порога сходства отбрасываются. Не осталось ни одного: бот
-   отвечает «этого я пока не умею», модель не вызывается.
-4. Модель отвечает только по этим кускам, по-русски и на «ты», и возвращает
-   JSON: текст, номера кусков, вопросы «ещё спрашивают».
-5. Источники проверяет код: показываются только куски, которые были в
-   контексте.
+1. A light model rewrites the question in the German terms of the law:
+   "will I get money if I quit myself" becomes "Sperrzeit Arbeitsaufgabe ...".
+   An off-topic or employment law question gets its own refusal right away.
+2. Qdrant returns the 8 nearest chunks of the law, current version only.
+3. Chunks below the similarity threshold are dropped. If none is left, the bot
+   answers "I can't do this yet" and the model is not called.
+4. The model answers only from these chunks, in Russian, and returns JSON: the
+   text, the chunk IDs used, and "people also ask" questions.
+5. The code checks the sources: only chunks that were in the context are
+   shown.
 
-Для пунктов каталога и кнопок «ещё спрашивают» параграфы известны заранее,
-поиск по смыслу там не нужен.
+For catalogue items and "people also ask" buttons the sections are known in
+advance, so no semantic search is needed there.
 
-## Структура
+## Structure
 
 ```
 data/
-  questionnaire.json   дерево вопросов, тексты и каталог подсказок
-  rules.json           числа из закона для правил, источники, флаг сверки
-  evaluation.csv       контрольный набор вопросов
-  source/              официальный XML закона
-docs/project.md        как устроен проект и почему
-reports/               отчёты проверки качества
+  questionnaire.json   question tree, texts and the hint catalogue
+  rules.json           numbers from the law for the rules, sources, review flag
+  evaluation.csv       test set of questions
+  source/              official XML of the law
+docs/project.md        how the project is built and why (in Russian)
+reports/               quality evaluation reports
 src/
-  conversation/        ядро разговора, разбор дат, опечатки
-  questionnaire/       дерево вопросов, отбор подсказок
-  rules/               правила стажа и срока пособия
-  session/             память на час, «Забудь всё»
-  knowledge/           разбор закона, векторы, Qdrant, версии
-  llm/                 запросы к Gemini
-  answer/              путь вопроса: переписывание, поиск, ответ, отказы
-  evaluation/          проверка качества
-  telegram/, console/  оболочки
-  ingest.ts, search.ts, evaluate.ts   служебные команды
+  conversation/        conversation core, date parsing, typos
+  questionnaire/       question tree, hint selection
+  rules/               rules for entitlement and benefit duration
+  session/             one-hour memory, "Forget everything"
+  knowledge/           parsing the law, vectors, Qdrant, versions
+  llm/                 requests to Gemini
+  answer/              question path: rewriting, search, answer, refusals
+  evaluation/          quality evaluation
+  telegram/, console/  shells
+  ingest.ts, search.ts, evaluate.ts   utility commands
 ```
 
-## Как добавить вопрос или подсказку
+## Adding a question or a hint
 
-Правится только `data/questionnaire.json`, код не нужен.
+Only `data/questionnaire.json` is edited, no code is needed.
 
-| Тип узла | Что делает |
+| Node type | What it does |
 | --- | --- |
-| `choice` | вопрос с кнопками |
-| `date` | ответ: дата |
-| `periods` | ответ: список мест работы |
-| `finding` | бот применяет правило и сообщает результат |
-| `message` | сообщение без вопроса |
-| `ask` | список подсказок и свободные вопросы |
-| `end` | конец разговора |
+| `choice` | question with buttons |
+| `date` | answer is a date |
+| `periods` | answer is a list of jobs |
+| `finding` | the bot applies a rule and reports the result |
+| `message` | message without a question |
+| `ask` | list of hints and free questions |
+| `end` | end of the conversation |
 
-Подсказка каталога — это запись в `topics` узла `more`: подпись кнопки,
-строка описания, вопрос для базы знаний, параграфы (`chunks`) и условие
-`showIf` (положение человека, право на пособие). При запуске дерево
-проверяется: ссылка на несуществующий узел останавливает программу с
-понятной ошибкой.
+A catalogue hint is an entry in `topics` of the `more` node: button label,
+one-line description, question for the knowledge base, sections (`chunks`) and
+the `showIf` condition (the person's situation, entitlement to benefit). The
+tree is validated on start: a link to a missing node stops the program with a
+clear error.
 
-## Приватность
+## Privacy
 
-- Ответы живут только в памяти программы, час. Текст сообщений не пишется ни
-  в консоль, ни в файлы.
-- Ответы анкеты считает код на месте. В Gemini уходят только свободные
-  вопросы и найденные куски закона, об этом сказано в приветствии.
-- У программы нет HTTP-сервера, порт Qdrant наружу не открыт. Базу знаний
-  пополняет только владелец локальной командой.
-- Бот работает только в личных чатах. Фото, файлы и голосовые не открывает.
-- «Забудь всё» удаляет переписку из чата. Telegram позволяет удалять только
-  сообщения не старше 48 часов.
+- Answers live only in the program's memory, for one hour. Message text is
+  written neither to the console nor to files.
+- Questionnaire answers are processed by code locally. Only free questions and
+  the retrieved chunks of the law go to Gemini; the welcome message says so.
+- The program has no HTTP server, and the Qdrant port is not exposed. Only the
+  owner adds to the knowledge base, with a local command.
+- The bot works in private chats only. It does not open photos, files or voice
+  messages.
+- "Forget everything" deletes the chat. Telegram only allows deleting messages
+  younger than 48 hours.
 
-## Ограничения
+## Limitations
 
-- Только SGB III. Jobcenter (SGB II) и трудовое право в базу не входят.
-- Правило стажа не учитывает короткие срочные контракты (§ 142 Abs. 2),
-  пересечение с прежней Rahmenfrist и периоды без взносов. Срок пособия не
-  учитывает прежнее пособие (бот спрашивает и тогда не считает) и сокращение
-  из-за Sperrzeit (бот предупреждает словами). Полный список в
-  `data/rules.json`, поле `notCoveredYet`.
-- В общем ответе про срок пособия модель может написать «за последние
-  30 месяцев», хотя § 147 считает работу за 5 лет. Точный срок человеку
-  считает код в анкете.
-- Бесплатный лимит Gemini: 500 запросов в день у Flash Lite, на вопрос уходит
-  два.
+- SGB III only. The Jobcenter (SGB II) and employment law are not in the base.
+- The entitlement rule does not cover short fixed-term contracts (§ 142 (2)),
+  overlap with an earlier qualifying period, or periods without contributions.
+  The duration does not account for earlier benefit (the bot asks and then
+  does not calculate) or reductions after a blocking period (the bot warns in
+  words). Full list in `data/rules.json`, field `notCoveredYet`.
+- In a general answer about benefit duration the model may say "within the last
+  30 months", although § 147 counts employment over 5 years. The exact duration
+  for the person is calculated by code in the questionnaire.
+- Free Gemini limit: 500 requests a day for Flash Lite; a question takes two.
